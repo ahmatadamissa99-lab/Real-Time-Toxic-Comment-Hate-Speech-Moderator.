@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StreamShield AI — Real-Time Toxic Comment &amp; Hate Speech Moderator</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">S</div>
+      <div>
+        <h1>StreamShield AI <span class="badge-project">NLP Project #17</span></h1>
+        <p class="subtitle">Low-Latency Multi-Label Moderator &middot; Harassment &middot; Slurs &middot; Spam &middot; Toxicity</p>
+      </div>
+    </div>
+
+    <nav class="tabs" role="tablist" aria-label="Workspace Views">
+      <button class="tab-btn active" data-tab="live" role="tab" aria-selected="true">Live Stream Console</button>
+      <button class="tab-btn" data-tab="eval" role="tab" aria-selected="false">Evaluation &amp; Thresholds</button>
+      <button class="tab-btn" data-tab="about" role="tab" aria-selected="false">Purpose &amp; Cloud Architecture</button>
+    </nav>
+
+    <div class="status-cluster">
+      <div id="ws-status" class="ws-pill offline">
+        <span class="dot"></span>
+        <span id="ws-status-text">Connecting...</span>
+      </div>
+      <div class="throughput-pill" title="Live 10-second rolling throughput">
+        <span id="header-throughput">0.0</span> msg/s
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- TAB 1: LIVE STREAM CONSOLE -->
+    <section id="tab-live" class="tab-panel active">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Messages Moderated</div>
+          <div id="kpi-total" class="kpi-value">0</div>
+          <div id="kpi-sub-actions" class="kpi-sub">0 blocked &middot; 0 flagged</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Flagged &amp; Blocked Rate</div>
+          <div id="kpi-flag-rate" class="kpi-value">0.0%</div>
+          <div id="kpi-sub-labels" class="kpi-sub">Multi-label stream filter</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Inference Latency (P50 / P95)</div>
+          <div id="kpi-latency" class="kpi-value">0.0 / 0.0 ms</div>
+          <div id="kpi-sub-p99" class="kpi-sub">P99: 0.0 ms (CPU real-time)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Floods &amp; Active Users</div>
+          <div id="kpi-floods" class="kpi-value">0 floods</div>
+          <div id="kpi-sub-users" class="kpi-sub">0 active chatters (60s window)</div>
+        </div>
+      </div>
+
+      <div class="control-bar card">
+        <div class="sim-controls">
+          <label class="field-inline">
+            <span>Stream Scenario</span>
+            <select id="sim-scenario">
+              <option value="mixed">Mixed Livestream</option>
+              <option value="raid">Bot Raid &amp; Spam Flood</option>
+              <option value="adversarial">Adversarial Evasion + Hard Negatives</option>
+              <option value="clean">Clean Community Chat</option>
+            </select>
+          </label>
+          <label class="field-inline">
+            <span>Rate (<strong id="sim-rate-val">2.0</strong> msg/s)</span>
+            <input id="sim-rate" type="range" min="0.5" max="10" step="0.5" value="2.0" />
+          </label>
+          <button id="btn-sim-toggle" class="btn btn-primary">Start Live Stream</button>
+        </div>
+
+        <div class="sparkline-box">
+          <div class="sparkline-header">
+            <span>Real-Time Risk Score Timeline (last 40 msgs)</span>
+            <span class="legend">
+              <i class="leg-dot allow"></i>Allow
+              <i class="leg-dot flag"></i>Review
+              <i class="leg-dot block"></i>Block
+            </span>
+          </div>
+          <svg id="risk-sparkline" viewBox="0 0 400 54" preserveAspectRatio="none" aria-label="Risk score timeline"></svg>
+        </div>
+      </div>
+
+      <div class="composer card">
+        <form id="chat-form" class="chat-form">
+          <input id="chat-user" type="text" value="alex_tester" maxlength="32" placeholder="Username" aria-label="Username" />
+          <input id="chat-input" type="text" placeholder="Type a live chat message (try leetspeak, phishing links, or gaming banter)..." aria-label="Chat message" required />
+          <button type="submit" class="btn btn-accent">Send &amp; Moderate</button>
+        </form>
+        <div class="preset-row">
+          <span class="preset-label">Quick Red-Team / Edge Presets:</span>
+          <button type="button" class="chip" data-preset="You killed that final boss with 1 HP left, GG!">Gaming Hard-Negative</button>
+          <button type="button" class="chip" data-preset="y0u @r3 tr@sh, d3l3t3 y0ur @cc0unt m0r0n">Leetspeak Harassment</button>
+          <button type="button" class="chip" data-preset="r e t a r d   g e t   o u t   o f   c h a t">Spaced Slur Evasion</button>
+          <button type="button" class="chip" data-preset="FREE DISCORD NITRO CLAIM NOW -> http://nitro-gift.xyz/claim">Phishing Spam</button>
+          <button type="button" class="chip" data-preset="You&#8203; are&#8203; completely&#8203; worthless&#8203; idiot">Zero-Width Bypass</button>
+          <button type="button" class="chip chip-warn" id="btn-flood-test">Simulate Flood x5</button>
+        </div>
+      </div>
+
+      <div class="workspace-grid">
+        <div class="card feed-panel">
+          <div class="panel-header">
+            <h2>Live Moderated Stream</h2>
+            <div class="filter-pills">
+              <button class="filter-btn active" data-filter="ALL">All</button>
+              <button class="filter-btn" data-filter="FLAGGED">Flagged / Blocked</button>
+              <button class="filter-btn" data-filter="ALLOW">Clean Only</button>
+            </div>
+          </div>
+          <div id="chat-feed" class="chat-feed" aria-live="polite">
+            <div class="empty-state">Start the live stream simulator or send a message above to inspect real-time multi-label moderation.</div>
+          </div>
+        </div>
+
+        <div class="side-stack">
+          <div class="card inspector-panel">
+            <div class="panel-header">
+              <h2>Explainability (XAI) Inspector</h2>
+              <span id="inspector-latency" class="mono-badge">-- ms</span>
+            </div>
+            <div id="xai-inspector" class="xai-body">
+              <div class="empty-state">Click any message in the live feed to inspect its normalized form, multi-label probabilities, stream signals, and exact token-level contributions.</div>
+            </div>
+          </div>
+
+          <div class="card review-panel">
+            <div class="panel-header">
+              <h2>Human-in-the-Loop Review Queue</h2>
+              <button id="btn-refresh-audit" class="btn-small">Refresh</button>
+            </div>
+            <div id="review-queue" class="review-list">
+              <div class="empty-state">No flagged or blocked messages logged yet.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: MODEL EVALUATION & POLICY THRESHOLDS -->
+    <section id="tab-eval" class="tab-panel">
+      <div class="eval-grid">
+        <div class="card">
+          <div class="panel-header">
+            <h2>Held-Out Test Set Performance</h2>
+            <span id="eval-arch-badge" class="mono-badge">TF-IDF + OvR LogReg</span>
+          </div>
+          <div id="eval-summary-kpis" class="eval-kpis"></div>
+          <div id="eval-label-table" class="table-wrap"></div>
+        </div>
+
+        <div class="card">
+          <div class="panel-header">
+            <h2>CPU Latency &amp; Adversarial Robustness</h2>
+            <span class="mono-badge">500-sample benchmark</span>
+          </div>
+          <div id="eval-robustness" class="robustness-box"></div>
+        </div>
+      </div>
+
+      <div class="card policy-card">
+        <div class="panel-header">
+          <h2>Live Policy Threshold Tuner</h2>
+          <button id="btn-save-policy" class="btn btn-primary">Apply Thresholds Live</button>
+        </div>
+        <p class="muted-note">Adjust when comments are routed to human review (Flag) versus automatically suppressed (Auto-Block). Changes take effect immediately on the live WebSocket stream.</p>
+        <div id="policy-sliders" class="sliders-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: PURPOSE, NLP PIPELINE & CLOUD DEPLOYMENT -->
+    <section id="tab-about" class="tab-panel">
+      <div class="about-grid">
+        <div class="card doc-card">
+          <h2>Project #17 — Purpose &amp; Real-World Impact</h2>
+          <p>
+            <strong>StreamShield AI</strong> addresses <em>Project #17: Real-Time Toxic Comment &amp; Hate Speech Moderator</em>.
+            High-velocity live chat streams (gaming tournaments, educational Q&amp;As, creator livestreams, and community forums)
+            can receive dozens of messages per second. Human moderators alone cannot catch coordinated bot raids,
+            targeted harassment, slurs, or obfuscated abuse before harm occurs.
+          </p>
+          <p>
+            Instead of deploying heavy GPU-bound transformers that add 60–250 ms latency and high cloud bills,
+            StreamShield AI uses a <strong>sub-5ms hybrid NLP architecture</strong> capable of running hundreds of
+            classifications per second on a single lightweight AWS or Azure CPU container while providing
+            <strong>exact token-level explainability</strong> for every moderation decision.
+          </p>
+
+          <h3>4-Stage Low-Latency Pipeline</h3>
+          <div class="pipeline-steps">
+            <div class="pipe-step">
+              <strong>1. Adversarial Normalizer</strong>
+              <span>Strips zero-width Unicode bypasses, maps Cyrillic/Greek homoglyphs, decodes leetspeak (<code>@&rarr;a, 0&rarr;o, 1&rarr;i, 3&rarr;e, $&rarr;s</code>), collapses spaced evasion (<code>r e t a r d</code>), and extracts CAPS/URL/mention/obfuscation signals.</span>
+            </div>
+            <div class="pipe-step">
+              <strong>2. Hybrid Sparse Vectorizer</strong>
+              <span>Fuses word n-grams (1–2), character-boundary n-grams (3–5) for typo/mask resilience, and 8 pragmatic stream signals into a unified CSR matrix.</span>
+            </div>
+            <div class="pipe-step">
+              <strong>3. Multi-Label OvR Classifier</strong>
+              <span>Predicts 4 independent probabilities simultaneously (<code>harassment</code>, <code>hate_speech_slurs</code>, <code>spam</code>, <code>severe_toxicity</code>), capturing overlapping violations.</span>
+            </div>
+            <div class="pipe-step">
+              <strong>4. Stateful Stream Policy &amp; XAI</strong>
+              <span>Applies per-user 10s sliding-window flood detection, routes messages to <code>ALLOW</code> / <code>FLAG_REVIEW</code> / <code>AUTO_BLOCK</code>, logs to SQLite, and returns exact linear feature contributions.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card doc-card">
+          <h2>Cloud Deployment Architecture (AWS &amp; Azure)</h2>
+          <p>
+            Designed as a cloud-native, stateless-inference ASGI microservice packaged in a multi-stage
+            <code>Dockerfile</code> with health probes (<code>GET /api/v1/health</code>) and native WebSocket support.
+          </p>
+          <div class="cloud-cards">
+            <div class="cloud-box">
+              <h4>Amazon Web Services (AWS)</h4>
+              <ul>
+                <li><strong>AWS App Runner</strong> (<code>deploy/aws/apprunner.yaml</code>): Auto-scales HTTPS &amp; WebSocket containers from ECR with zero cluster management.</li>
+                <li><strong>AWS ECS Fargate + ALB</strong> (<code>deploy/aws/ecs-fargate.yaml</code>): Production VPC template with Application Load Balancer health checks and CloudWatch logs.</li>
+              </ul>
+            </div>
+            <div class="cloud-box">
+              <h4>Microsoft Azure</h4>
+              <ul>
+                <li><strong>Azure Container Apps</strong> (<code>deploy/azure/main.bicep</code>): Serverless Kubernetes container environment with sticky WebSocket ingress, HTTPS termination, Log Analytics, and min/max replica scaling.</li>
+              </ul>
+            </div>
+          </div>
+
+          <h3>REST API Quick Integration</h3>
+          <pre class="code-block">curl -X POST http://localhost:8000/api/v1/moderate \
+  -H "Content-Type: application/json" \
+  -d '{"username":"viewer_42","text":"y0u @r3 tr@sh, d3l3t3 y0ur @cc0unt"}'</pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

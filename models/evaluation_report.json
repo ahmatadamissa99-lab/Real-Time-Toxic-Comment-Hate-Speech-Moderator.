@@ -1,0 +1,104 @@
+{
+  "model_architecture": "Hybrid TF-IDF + Stream Signals + Independent Per-Label LogisticRegression",
+  "labels": [
+    "harassment",
+    "hate_speech_slurs",
+    "spam",
+    "severe_toxicity"
+  ],
+  "thresholds": {
+    "harassment": 0.5,
+    "hate_speech_slurs": 0.5,
+    "spam": 0.5,
+    "severe_toxicity": 0.5
+  },
+  "dataset": {
+    "train_count": 159859,
+    "additional_train_count": 159571,
+    "label_training_counts": {
+      "harassment": 159859,
+      "hate_speech_slurs": 159859,
+      "spam": 288,
+      "severe_toxicity": 159859
+    },
+    "test_count": 66,
+    "feature_dimensions": 32008
+  },
+  "test_metrics": {
+    "micro_f1": 0.8593,
+    "macro_f1": 0.8559,
+    "weighted_f1": 0.8597,
+    "subset_exact_match": 0.7576,
+    "hamming_loss": 0.072,
+    "per_label": {
+      "harassment": {
+        "precision": 0.8125,
+        "recall": 0.963,
+        "f1": 0.8814,
+        "roc_auc": 0.9544,
+        "support_positive": 27,
+        "confusion": {
+          "tp": 26,
+          "fp": 6,
+          "fn": 1,
+          "tn": 33
+        }
+      },
+      "hate_speech_slurs": {
+        "precision": 0.7333,
+        "recall": 0.9167,
+        "f1": 0.8148,
+        "roc_auc": 0.9815,
+        "support_positive": 12,
+        "confusion": {
+          "tp": 11,
+          "fp": 4,
+          "fn": 1,
+          "tn": 50
+        }
+      },
+      "spam": {
+        "precision": 0.9,
+        "recall": 0.9,
+        "f1": 0.9,
+        "roc_auc": 0.9982,
+        "support_positive": 10,
+        "confusion": {
+          "tp": 9,
+          "fp": 1,
+          "fn": 1,
+          "tn": 55
+        }
+      },
+      "severe_toxicity": {
+        "precision": 0.8,
+        "recall": 0.8571,
+        "f1": 0.8276,
+        "roc_auc": 0.9821,
+        "support_positive": 14,
+        "confusion": {
+          "tp": 12,
+          "fp": 3,
+          "fn": 2,
+          "tn": 49
+        }
+      }
+    }
+  },
+  "latency_benchmark": {
+    "samples_measured": 500,
+    "mean_ms": 3.505,
+    "p50_ms": 2.99,
+    "p95_ms": 5.721,
+    "p99_ms": 6.64,
+    "throughput_msg_per_sec": 285.3
+  },
+  "robustness": {
+    "hard_negatives_total": 8,
+    "hard_negatives_false_positives": 0,
+    "hard_negative_pass_rate": 1.0,
+    "adversarial_evasion_total": 4,
+    "adversarial_evasion_caught": 4,
+    "adversarial_catch_rate": 1.0
+  }
+}

@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+*.pyo
+.git/
+.venv/
+venv/
+data/moderation_audit.db
+docs/*.pdf
+.pytest_cache/
