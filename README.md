@@ -13,7 +13,7 @@ Traditional moderation tools suffer from three major limitations:
 2. **Single-label classifiers** miss overlapping violations (e.g., a comment containing both a targeted personal attack and a slur or phishing URL).
 3. **Heavy GPU transformers** introduce 60–250 ms inference latency and require expensive GPU cloud instances.
 
-**StreamShield AI** addresses the assignment with an **adversarial Unicode normalizer**, a **hybrid Word + Character N-gram + Stream-Signal sparse multi-label classifier**, **stateful sliding-window flood detection**, and **Explainable AI (XAI)** in an ASGI WebSocket and REST service deployable on **AWS** or **Azure** CPU containers.
+**StreamShield AI** addresses the assignment with an **adversarial Unicode normalizer**, a **hybrid Word + Character N-gram + Stream-Signal sparse multi-label classifier**, **stateful sliding-window flood detection**, and **Explainable AI (XAI)** in an ASGI WebSocket and REST service. A standalone Streamlit Community Cloud demo provides single-message and batch classification.
 
 The current saved evaluation includes 159,571 Jigsaw training comments plus 288 curated project training examples. On the project's 66 curated held-out examples, the recorded micro-F1 is 0.8593. The 500-call benchmark with explanations enabled records a 3.505 ms mean and 5.721 ms P95. Latency depends on the machine and Python/library versions; these figures are measurements, not a guaranteed service-level objective. The held-out score is not a Kaggle validation result and should not be interpreted as performance on a large independent production corpus.
 
@@ -73,12 +73,10 @@ IND-Project/
 │   ├── simulator.py         # Realistic live chat & raid stream simulator
 │   └── server.py            # Starlette + Uvicorn ASGI WebSocket & REST service
 ├── static/                  # Interactive Real-Time Moderation Studio web UI
+├── streamlit_app.py         # Standalone Streamlit Community Cloud demo
 ├── scripts/
 │   ├── train_model.py       # Trains model & writes models/evaluation_report.json
 │   └── generate_report.py   # Generates docs/Project17_Technical_Report.pdf
-├── deploy/
-│   ├── aws/                 # AWS App Runner, ECS Fargate CloudFormation & deploy script
-│   └── azure/               # Azure Container Apps Bicep & deploy script
 ├── tests/
 │   └── test_streamshield.py # Unit, adversarial, REST & WebSocket integration tests
 ├── Dockerfile               # Production container with pre-trained model & healthcheck
@@ -135,23 +133,28 @@ Open **`http://127.0.0.1:8000`** in your browser to access the **Live Stream Mod
 | `/api/v1/audit` | `GET` | Recent flagged/blocked events from SQLite |
 | `/api/v1/audit/{id}/review` | `POST` | Submit human review (`CONFIRMED_VIOLATION` / `FALSE_POSITIVE`) |
 | `/api/v1/policy` | `POST` | Update per-label flag/block thresholds live |
-| `/api/v1/health` | `GET` | Cloud container health check |
+| `/api/v1/health` | `GET` | Service health check |
 
 ---
 
-## 6. Cloud Deployment (AWS & Azure)
+## 6. Deployment (Streamlit Community Cloud)
 
-### Option A: Microsoft Azure (Azure Container Apps — Recommended for WebSockets)
-Uses `deploy/azure/main.bicep` (supports HTTPS, WebSocket ingress, auto-scaling, and liveness/readiness probes):
-```powershell
-./deploy/azure/deploy-azure.ps1 -ResourceGroup rg-streamshield-prod -Location eastus -AcrName acrstreamshield2026
-```
+### Option A: Streamlit Community Cloud (standalone demo)
+The Streamlit entry point is `streamlit_app.py`. It provides single-message and
+batch classification using the saved model, with probability scores and
+explanations for single-message analysis. This standalone demo does **not**
+expose the existing REST API, WebSocket stream, flood/policy decisions,
+simulator, or persistent audit/review queue.
 
-### Option B: Amazon Web Services (AWS App Runner or ECS Fargate)
-1. Push container image to Amazon ECR:
+1. Push this repository to GitHub.
+2. Sign in at [share.streamlit.io](https://share.streamlit.io/) and choose **Create app**.
+3. Select this repository and branch, set the app file to `streamlit_app.py`,
+   then deploy. Use Python 3.12 in **Advanced settings** to match the project's
+   tested deployment runtime.
+4. For local testing, install `requirements.txt` and run:
    ```powershell
-   ./deploy/aws/deploy-aws.ps1 -Region us-east-1 -RepoName streamshield-moderator
+   streamlit run streamlit_app.py
    ```
-2. Deploy via **AWS App Runner** (`deploy/aws/apprunner.yaml`) or **AWS ECS Fargate + ALB** (`deploy/aws/ecs-fargate.yaml`).
+
 #   R e a l - T i m e - T o x i c - C o m m e n t - H a t e - S p e e c h - M o d e r a t o r .  
  

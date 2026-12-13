@@ -191,7 +191,7 @@
           <p>
             Instead of deploying heavy GPU-bound transformers that add 60–250 ms latency and high cloud bills,
             StreamShield AI uses a <strong>sub-5ms hybrid NLP architecture</strong> capable of running hundreds of
-            classifications per second on a single lightweight AWS or Azure CPU container while providing
+            classifications per second on a CPU while providing
             <strong>exact token-level explainability</strong> for every moderation decision.
           </p>
 
@@ -217,26 +217,16 @@
         </div>
 
         <div class="card doc-card">
-          <h2>Cloud Deployment Architecture (AWS &amp; Azure)</h2>
+          <h2>Streamlit Community Cloud Deployment</h2>
           <p>
-            Designed as a cloud-native, stateless-inference ASGI microservice packaged in a multi-stage
-            <code>Dockerfile</code> with health probes (<code>GET /api/v1/health</code>) and native WebSocket support.
+            Deploy the standalone classifier demo from this GitHub repository using
+            <a href="https://share.streamlit.io/" target="_blank" rel="noopener noreferrer">Streamlit Community Cloud</a>.
+            Select <code>streamlit_app.py</code> as the app entry point and Python 3.12 in the advanced settings.
           </p>
-          <div class="cloud-cards">
-            <div class="cloud-box">
-              <h4>Amazon Web Services (AWS)</h4>
-              <ul>
-                <li><strong>AWS App Runner</strong> (<code>deploy/aws/apprunner.yaml</code>): Auto-scales HTTPS &amp; WebSocket containers from ECR with zero cluster management.</li>
-                <li><strong>AWS ECS Fargate + ALB</strong> (<code>deploy/aws/ecs-fargate.yaml</code>): Production VPC template with Application Load Balancer health checks and CloudWatch logs.</li>
-              </ul>
-            </div>
-            <div class="cloud-box">
-              <h4>Microsoft Azure</h4>
-              <ul>
-                <li><strong>Azure Container Apps</strong> (<code>deploy/azure/main.bicep</code>): Serverless Kubernetes container environment with sticky WebSocket ingress, HTTPS termination, Log Analytics, and min/max replica scaling.</li>
-              </ul>
-            </div>
-          </div>
+          <p>
+            This demo supports single-message and batch classification. The REST API, WebSocket stream,
+            flood policy, simulator, and persistent audit queue are not part of the Streamlit app.
+          </p>
 
           <h3>REST API Quick Integration</h3>
           <pre class="code-block">curl -X POST http://localhost:8000/api/v1/moderate \

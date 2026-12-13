@@ -9,7 +9,7 @@ ASGI application built on Starlette + Uvicorn serving:
   - GET  /api/v1/audit              SQLite audit log of flagged/blocked chat events
   - POST /api/v1/audit/{id}/review  Human-in-the-loop moderator review feedback
   - POST /api/v1/policy             Live threshold & flood policy tuning
-  - GET  /api/v1/health             Cloud readiness & liveness probe (AWS / Azure)
+  - GET  /api/v1/health             Service readiness & liveness probe
   - GET  /                          Interactive Real-Time Moderation Studio UI
 """
 

@@ -175,12 +175,12 @@ def generate_pdf() -> Path:
     story.append(tbl)
     story.append(Spacer(1, 8))
 
-    story.append(Paragraph("4. Cloud Deployment Readiness (AWS &amp; Azure)", h2_style))
+    story.append(Paragraph("4. Streamlit Community Cloud Demo", h2_style))
     story.append(
         Paragraph(
-            "The repository includes a multi-stage Dockerfile, a GitHub Actions workflow, and infrastructure templates "
-            "for <b>Amazon Web Services</b> and <b>Microsoft Azure</b>. These files provide deployment configurations; "
-            "their presence does not imply that the service has been deployed to or load-tested in either cloud.",
+            "The repository includes a standalone Streamlit entry point (<b>streamlit_app.py</b>) for single-message "
+            "and batch classification. Deploy it from GitHub using Streamlit Community Cloud and select Python 3.12. "
+            "This demo does not host the separate ASGI REST API, WebSocket stream, flood policy, simulator, or audit queue.",
             body_style,
         )
     )
