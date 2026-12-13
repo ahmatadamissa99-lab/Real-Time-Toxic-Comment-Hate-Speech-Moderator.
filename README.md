@@ -13,7 +13,7 @@ Traditional moderation tools suffer from three major limitations:
 2. **Single-label classifiers** miss overlapping violations (e.g., a comment containing both a targeted personal attack and a slur or phishing URL).
 3. **Heavy GPU transformers** introduce 60–250 ms inference latency and require expensive GPU cloud instances.
 
-**StreamShield AI** addresses the assignment with an **adversarial Unicode normalizer**, a **hybrid Word + Character N-gram + Stream-Signal sparse multi-label classifier**, **stateful sliding-window flood detection**, and **Explainable AI (XAI)** in an ASGI WebSocket and REST service. A standalone Streamlit Community Cloud demo provides single-message and batch classification.
+**StreamShield AI** addresses the assignment with an **adversarial Unicode normalizer**, a **hybrid Word + Character N-gram + Stream-Signal sparse multi-label classifier**, **stateful sliding-window flood detection**, and **Explainable AI (XAI)** in an ASGI WebSocket and REST service. The Streamlit Community Cloud deployment serves the existing interface together with its REST and WebSocket backend.
 
 The current saved evaluation includes 159,571 Jigsaw training comments plus 288 curated project training examples. On the project's 66 curated held-out examples, the recorded micro-F1 is 0.8593. The 500-call benchmark with explanations enabled records a 3.505 ms mean and 5.721 ms P95. Latency depends on the machine and Python/library versions; these figures are measurements, not a guaranteed service-level objective. The held-out score is not a Kaggle validation result and should not be interpreted as performance on a large independent production corpus.
 
@@ -73,7 +73,8 @@ IND-Project/
 │   ├── simulator.py         # Realistic live chat & raid stream simulator
 │   └── server.py            # Starlette + Uvicorn ASGI WebSocket & REST service
 ├── static/                  # Interactive Real-Time Moderation Studio web UI
-├── streamlit_app.py         # Standalone Streamlit Community Cloud demo
+├── streamlit_app.py         # Streamlit page using the existing HTML/CSS/JS interface
+├── asgi_app.py              # Streamlit ASGI launcher with the REST and WebSocket API
 ├── scripts/
 │   ├── train_model.py       # Trains model & writes models/evaluation_report.json
 │   └── generate_report.py   # Generates docs/Project17_Technical_Report.pdf
@@ -139,21 +140,20 @@ Open **`http://127.0.0.1:8000`** in your browser to access the **Live Stream Mod
 
 ## 6. Deployment (Streamlit Community Cloud)
 
-### Option A: Streamlit Community Cloud (standalone demo)
-The Streamlit entry point is `streamlit_app.py`. It provides single-message and
-batch classification using the saved model, with probability scores and
-explanations for single-message analysis. This standalone demo does **not**
-expose the existing REST API, WebSocket stream, flood/policy decisions,
-simulator, or persistent audit/review queue.
+### Option A: Streamlit Community Cloud
+The Streamlit deployment keeps the existing HTML/CSS/JavaScript interface and
+serves its REST API and WebSocket backend through the same Streamlit ASGI app.
+The deployment entry point is `asgi_app.py`; `streamlit_app.py` renders the
+interface and `asgi_app.py` adds the existing moderation routes.
 
 1. Push this repository to GitHub.
 2. Sign in at [share.streamlit.io](https://share.streamlit.io/) and choose **Create app**.
-3. Select this repository and branch, set the app file to `streamlit_app.py`,
+3. Select this repository and branch, set the app file to `asgi_app.py`,
    then deploy. Use Python 3.12 in **Advanced settings** to match the project's
    tested deployment runtime.
 4. For local testing, install `requirements.txt` and run:
    ```powershell
-   streamlit run streamlit_app.py
+   streamlit run asgi_app.py
    ```
 
 #   R e a l - T i m e - T o x i c - C o m m e n t - H a t e - S p e e c h - M o d e r a t o r .  

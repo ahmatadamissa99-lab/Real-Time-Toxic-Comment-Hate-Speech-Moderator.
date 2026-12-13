@@ -219,13 +219,13 @@
         <div class="card doc-card">
           <h2>Streamlit Community Cloud Deployment</h2>
           <p>
-            Deploy the standalone classifier demo from this GitHub repository using
+            Deploy the full moderation interface from this GitHub repository using
             <a href="https://share.streamlit.io/" target="_blank" rel="noopener noreferrer">Streamlit Community Cloud</a>.
-            Select <code>streamlit_app.py</code> as the app entry point and Python 3.12 in the advanced settings.
+            Select <code>asgi_app.py</code> as the app entry point and Python 3.12 in the advanced settings.
           </p>
           <p>
-            This demo supports single-message and batch classification. The REST API, WebSocket stream,
-            flood policy, simulator, and persistent audit queue are not part of the Streamlit app.
+            Streamlit hosts the original HTML/CSS/JavaScript interface together with its REST API,
+            WebSocket stream, flood policy, simulator, and persistent audit/review queue.
           </p>
 
           <h3>REST API Quick Integration</h3>
