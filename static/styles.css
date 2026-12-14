@@ -683,6 +683,37 @@ code, pre {
   padding: 0.65rem;
 }
 
+.eval-grid .card,
+.policy-card {
+  color: var(--text);
+}
+
+#tab-live,
+#tab-about {
+  color: var(--text);
+}
+
+#tab-live .kpi-label,
+#tab-live .kpi-sub,
+#tab-live .field-inline,
+#tab-live .sparkline-header,
+#tab-live .preset-label,
+#tab-live .feed-norm,
+#tab-live .publication-time,
+#tab-live .empty-state,
+#tab-live .muted-note,
+#tab-about .subtitle,
+#tab-about .doc-card,
+#tab-about .pipe-step,
+#tab-about .cloud-box,
+#tab-about .muted-note {
+  color: var(--text);
+}
+
+#tab-about .pipe-step strong {
+  color: var(--text);
+}
+
 .mini-stat .label {
   font-size: 0.72rem;
   color: var(--text-muted);
@@ -693,6 +724,7 @@ code, pre {
   font-weight: 700;
   font-family: var(--mono);
   margin-top: 0.15rem;
+  color: var(--text);
 }
 
 table {
@@ -711,6 +743,10 @@ th {
   color: var(--text-muted);
   font-size: 0.76rem;
   text-transform: uppercase;
+}
+
+td {
+  color: var(--text);
 }
 
 .sliders-grid {
